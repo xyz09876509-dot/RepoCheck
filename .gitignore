@@ -1,0 +1,27 @@
+node_modules/
+**/node_modules/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/
+repocheck-report.json
+repocheck-report.html
+# Root-level reports generated during local scans or comparisons.
+/phase6-report.json
+/previous-report.json
+/report-phase6.html
+/report.html
+
+# Operating-system and editor temporary files.
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~

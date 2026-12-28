@@ -1,0 +1,19 @@
+
+{
+  "name": "@repocheck/cli",
+  "version": "0.1.0",
+  "description": "Command-line repository health checker.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "repocheck": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@repocheck/core": "0.1.0"
+  }
+}

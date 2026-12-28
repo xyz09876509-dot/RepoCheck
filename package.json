@@ -1,0 +1,31 @@
+{
+  "name": "repocheck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A repository health checker with CLI and web interfaces.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@repocheck/core && npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspace=@repocheck/web",
+    "coverage": "npm run coverage --workspaces --if-present",
+    "dev": "concurrently -k -n api,web \"npm run dev --workspace=@repocheck/api\" \"npm run dev --workspace=@repocheck/web\"",
+    "dev:api": "npm run dev --workspace=@repocheck/api",
+    "dev:web": "npm run dev --workspace=@repocheck/web"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^9.2.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

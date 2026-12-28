@@ -1,0 +1,125 @@
+# Example only. Replace every REPLACE_WITH_* value before including this file.
+# Include this file from Nginx's http context (for example, from conf.d).
+# This configuration is not installed or enabled by RepoCheck.
+
+log_format repocheck_safe escape=json
+  '{"time":"$time_iso8601","client":"$remote_addr","host":"$host","method":"$request_method","uri":"$uri","protocol":"$server_protocol","status":$status,"bytes":$body_bytes_sent,"request_seconds":$request_time,"upstream_seconds":"$upstream_response_time"}';
+
+limit_req_zone $binary_remote_addr zone=repocheck_per_client:10m rate=20r/m;
+limit_conn_zone $binary_remote_addr zone=repocheck_connections:10m;
+
+upstream repocheck_api {
+  server 127.0.0.1:8787;
+  keepalive 8;
+}
+
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  server_name _;
+  server_tokens off;
+  return 444;
+}
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name REPLACE_WITH_PUBLIC_HOSTNAME;
+  server_tokens off;
+
+  # Do not forward or redirect API POSTs that could contain a user token.
+  location = /api {
+    return 404;
+  }
+
+  location ^~ /api/ {
+    return 404;
+  }
+
+  # The destination is a literal operator-supplied hostname, not the request Host.
+  location / {
+    return 301 https://REPLACE_WITH_PUBLIC_HOSTNAME$request_uri;
+  }
+}
+
+server {
+  listen 443 ssl default_server;
+  listen [::]:443 ssl default_server;
+  server_name _;
+  server_tokens off;
+  ssl_reject_handshake on;
+  return 444;
+}
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  server_name REPLACE_WITH_PUBLIC_HOSTNAME;
+  server_tokens off;
+
+  # Linux-style absolute paths. Replace them with the installed build and certificate paths.
+  root /REPLACE_WITH_ABSOLUTE_PATH/RepoCheck/apps/web/dist;
+  index index.html;
+
+  ssl_certificate /REPLACE_WITH_CERTIFICATE_PATH/fullchain.pem;
+  ssl_certificate_key /REPLACE_WITH_PRIVATE_KEY_PATH/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_cache shared:REPOCHECK_TLS:10m;
+  ssl_session_timeout 1d;
+  ssl_session_tickets off;
+
+  # This format contains no request headers, cookies, authorization values, or body.
+  access_log /REPLACE_WITH_LOG_PATH/repocheck-access.log repocheck_safe;
+  error_log /REPLACE_WITH_LOG_PATH/repocheck-error.log warn;
+
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+  add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'" always;
+
+  client_max_body_size 4k;
+  client_body_timeout 15s;
+  client_header_timeout 10s;
+  send_timeout 70s;
+  large_client_header_buffers 4 8k;
+
+  location = /api {
+    return 404;
+  }
+
+  location ^~ /api/ {
+    limit_req zone=repocheck_per_client nodelay;
+    limit_req_status 429;
+    limit_conn repocheck_connections 10;
+
+    proxy_pass http://repocheck_api;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $proxy_host;
+
+    # Forward only RepoCheck's supported user token header. Never log it.
+    proxy_set_header x-repocheck-github-token $http_x_repocheck_github_token;
+    proxy_set_header Authorization "";
+    proxy_set_header Cookie "";
+    proxy_hide_header X-Content-Type-Options;
+
+    # The API does not trust forwarding metadata. Do not pass client-supplied values through.
+    proxy_set_header Forwarded "";
+    proxy_set_header X-Forwarded-For "";
+    proxy_set_header X-Forwarded-Host "";
+    proxy_set_header X-Forwarded-Proto "";
+    proxy_set_header X-Real-IP $remote_addr;
+
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 70s;
+    proxy_read_timeout 70s;
+    proxy_request_buffering on;
+    proxy_cache off;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

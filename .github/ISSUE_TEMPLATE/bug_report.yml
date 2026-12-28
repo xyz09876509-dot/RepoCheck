@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible RepoCheck problem
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private repository contents, or other sensitive information.
+  - type: input
+    id: version
+    attributes:
+      label: RepoCheck version or commit
+      placeholder: Version or commit SHA
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and Node.js version
+      placeholder: Windows / Node.js 24
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include a small sanitized example when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized output
+      description: Remove tokens, passwords, private paths, and private repository data.
