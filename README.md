@@ -113,7 +113,7 @@ Run `npm.cmd run coverage` on Windows or `npm run coverage` on Linux/macOS. Vite
 
 ## License status
 
-RepoCheck is licensed under the MIT License; see [LICENSE](LICENSE). The copyright notice is Copyright (c) 2026 Kailali.
+RepoCheck is licensed under the MIT License; see [LICENSE](LICENSE). The copyright notice is Copyright (c) 2026 xyz09876509-dot.
 
 ## Security and deployment
 
@@ -154,11 +154,11 @@ name: Repository health
 on: [push, pull_request]
 jobs:
   repocheck:
-    uses: OWNER/REPOCHECK/.github/workflows/repocheck-reusable.yml@v1
+    uses: xyz09876509-dot/RepoCheck/.github/workflows/repocheck-reusable.yml@v1
     with:
-      repocheck_repository: OWNER/REPOCHECK
+      repocheck_repository: xyz09876509-dot/RepoCheck
       repocheck_ref: YOUR_40_CHARACTER_REPOCHECK_COMMIT_SHA
       fail_on_severity: recommended
 ```
 
-Replace `OWNER/REPOCHECK` and the commit placeholder with the public RepoCheck repository and an immutable 40-character commit SHA. The workflow refuses tags and branches for RepoCheck source. GitHub artifact availability follows the caller repository's Actions settings.
+Replace the commit placeholder with an immutable 40-character commit SHA. The workflow refuses tags and branches for RepoCheck source. GitHub artifact availability follows the caller repository's Actions settings.
